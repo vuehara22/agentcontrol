@@ -4,6 +4,10 @@ AgentControl is an AI operations sandbox for inspecting how tool-enabled agents 
 
 ![AgentControl landing page and sandbox](docs/screenshots/landing.png)
 
+## Live demo
+
+[Open the AgentControl sandbox](https://agentcontrol-pi.vercel.app).
+
 ## Run locally
 
 Requires Node.js 22 or newer.
