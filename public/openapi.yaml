@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: AgentControl Sandbox API
+  version: 0.1.0
+  description: Fixed synthetic workflows backed by server-side policy, budget and MCP execution.
+paths:
+  /api/health:
+    get:
+      summary: Check service health
+      responses:
+        "200":
+          description: Service is responding
+  /api/registry:
+    get:
+      summary: List synthetic agents and tools or discover tools through MCP
+      parameters:
+        - in: query
+          name: serverId
+          required: false
+          schema:
+            type: string
+            enum: [commerce, enterprise]
+      responses:
+        "200":
+          description: Agent and tool registry or MCP discovery result
+        "404":
+          description: Unknown MCP server
+        "502":
+          description: MCP discovery failed
+  /api/demo:
+    post:
+      summary: Start a scenario or resolve its pending approval
+      description: Calls that resolve a pending approval require its original session cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [scenario, agentId]
+              properties:
+                scenario:
+                  type: string
+                  enum: [authorized, unauthorized, sensitive, fallback, breaker, budget, evaluate]
+                agentId:
+                  type: string
+                approvalId:
+                  type: string
+                rejectionReason:
+                  type: string
+                  minLength: 1
+                  maxLength: 240
+                approval:
+                  type: string
+                  enum: [approve, reject]
+      responses:
+        "200":
+          description: Application outcome, including policy denials and approval state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoResult"
+        "400":
+          description: Invalid request
+        "403":
+          description: Origin mismatch
+        "409":
+          description: Approval missing, expired, consumed or incompatible with this session
+        "429":
+          description: Demo capacity or rate limit reached
+components:
+  schemas:
+    DemoResult:
+      type: object
+      required: [id, status, reason, costCents, traces]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [success, denied, pending, rejected, error]
+        reason:
+          type: string
+        costCents:
+          type: integer
+          minimum: 0
+        approvalId:
+          type: string
+        traces:
+          type: array
+          items:
+            type: object
+            required: [stage, message, elapsedMs]
+            properties:
+              stage:
+                type: string
+              message:
+                type: string
+              elapsedMs:
+                type: number
+        output: {}
